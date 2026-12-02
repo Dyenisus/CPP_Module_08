@@ -20,7 +20,6 @@ Span::Span() : _max(0)
 
 Span::Span(unsigned int n) : _max(n)
 {
-	_numbers.reserve(n);
 }
 
 Span::Span(const Span &other) : _max(other._max), _numbers(other._numbers)
@@ -50,11 +49,12 @@ void	Span::addNumber(int n)
 
 unsigned int	Span::shortestSpan() const
 {
-	std::vector<int>			sorted(_numbers);
+	std::vector<int>			sorted;
 	std::vector<unsigned int>	diffs;
 
 	if (_numbers.size() < 2)
 		throw std::logic_error("Span: need at least 2 numbers");
+	sorted = _numbers;
 	std::sort(sorted.begin(), sorted.end());
 	diffs.assign(sorted.begin(), sorted.end());
 	std::adjacent_difference(diffs.begin(), diffs.end(), diffs.begin());
