@@ -12,6 +12,7 @@
 
 #include "Span.hpp"
 #include <algorithm>
+#include <numeric>
 
 Span::Span() : _max(0)
 {
@@ -49,24 +50,15 @@ void	Span::addNumber(int n)
 
 unsigned int	Span::shortestSpan() const
 {
-	std::vector<int>	sorted;
-	unsigned int		best;
-	unsigned int		diff;
+	std::vector<int>			sorted(_numbers);
+	std::vector<unsigned int>	diffs;
 
 	if (_numbers.size() < 2)
 		throw std::logic_error("Span: need at least 2 numbers");
-	sorted = _numbers;
 	std::sort(sorted.begin(), sorted.end());
-	best = static_cast<unsigned int>(
-		static_cast<long>(sorted[1]) - sorted[0]);
-	for (size_t i = 2; i < sorted.size(); i++)
-	{
-		diff = static_cast<unsigned int>(
-			static_cast<long>(sorted[i]) - sorted[i - 1]);
-		if (diff < best)
-			best = diff;
-	}
-	return (best);
+	diffs.assign(sorted.begin(), sorted.end());
+	std::adjacent_difference(diffs.begin(), diffs.end(), diffs.begin());
+	return (*std::min_element(diffs.begin() + 1, diffs.end()));
 }
 
 unsigned int	Span::longestSpan() const
@@ -74,8 +66,9 @@ unsigned int	Span::longestSpan() const
 	if (_numbers.size() < 2)
 		throw std::logic_error("Span: need at least 2 numbers");
 	return (static_cast<unsigned int>(
-		static_cast<long>(*std::max_element(_numbers.begin(), _numbers.end()))
-		- *std::min_element(_numbers.begin(), _numbers.end())));
+			*std::max_element(_numbers.begin(), _numbers.end()))
+		- static_cast<unsigned int>(
+			*std::min_element(_numbers.begin(), _numbers.end())));
 }
 
 unsigned int	Span::size() const
